@@ -4919,3 +4919,12 @@ button:active{filter:brightness(.91);transform:translateY(2px)}
   user-select:none;
   -webkit-user-select:none;
 }
+
+
+.battle-admin-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin:8px 0;}
+.battle-admin-cat-grid .battle-admin-label{display:flex;flex-direction:column;gap:4px;}
+.battle-admin-cat-grid input,.battle-admin-cat-grid select{min-width:0;width:100%;}
+.battle-admin-check{display:flex;align-items:center;gap:8px;margin:8px 0;}
+.battle-admin-check input{accent-color:#e4ae36;}
+.fight-screen .fight-unit.is-admin-cat-enemy .fight-unit-sprite{transform:scaleX(-1);}
+@media(max-width:700px){.battle-admin-cat-grid{grid-template-columns:1fr 1fr;gap:5px;}}
