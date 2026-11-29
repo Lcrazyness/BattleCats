@@ -44,10 +44,13 @@ function makeFishCatUnit() {
   return {id:7,name:"Fish Cat",level:1,deployCost:5,hp:700,attack:180,range:150,speed:10,recharge:13,assetFolder:"Fish-Cat",spriteSlot:"Cats/Fish-Cat/slot.png",statsPath:"Cats/Fish-Cat/stats.json",assetsPath:"Cats/Fish-Cat/assets.json"};
 }
 function makeLizardCatUnit() {
-  return {id:8,name:"Lizard Cat",level:1,deployCost:10,hp:800,attack:350,range:400,speed:10,recharge:0,assetFolder:"Lizard-Cat",spriteSlot:"Cats/Lizard-Cat/slot.png",statsPath:"Cats/Lizard-Cat/stats.json",assetsPath:"Cats/Lizard-Cat/assets.json"};
+  return {id:8,name:"Lizard Cat",level:1,deployCost:8,hp:450,attack:180,range:350,speed:6,recharge:12,assetFolder:"Lizard-Cat",spriteSlot:"Cats/Lizard-Cat/slot.png",statsPath:"Cats/Lizard-Cat/stats.json",assetsPath:"Cats/Lizard-Cat/assets.json"};
 }
 function makeTitanCatUnit() {
   return {id:9,name:"Titan Cat",level:1,deployCost:13,hp:1000,attack:280,range:150,speed:8,recharge:0,assetFolder:"Titan-Cat",spriteSlot:"Cats/Titan-Cat/slot.png",statsPath:"Cats/Titan-Cat/stats.json",assetsPath:"Cats/Titan-Cat/assets.json"};
+}
+function makeBahamutCatUnit() {
+  return {id:10,name:"Bahamut Cat",level:1,deployCost:15,hp:7792,attack:7792,range:260,speed:7,recharge:60,assetFolder:"Bahamut-Cat",spriteSlot:"Cats/Bahamut-Cat/slot.png",statsPath:"Cats/Bahamut-Cat/stats.json",assetsPath:"Cats/Bahamut-Cat/assets.json"};
 }
 const defaults = {
   xp:0, catFood:0, rareTickets:0, normalTickets:0,
@@ -93,6 +96,12 @@ if(Number(save.stageClears)>=24&&!save.units.some(unit=>unit.name==="Titan Cat"|
 save.chapterClears={...defaults.chapterClears,...(save.chapterClears||{})};
 save.chapterClears["2"]=Math.max(0,Math.min(46,Math.floor(Number(save.chapterClears["2"])||0)));
 save.chapterClears["3"]=Math.max(0,Math.min(46,Math.floor(Number(save.chapterClears["3"])||0)));
+if(Number(save.chapterClears["3"])>=46&&!save.units.some(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10)) save.units.push(makeBahamutCatUnit());
+const bahamutUnitIndex=save.units.findIndex(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10);
+if(bahamutUnitIndex>=0) {
+  const existingBahamut=save.units[bahamutUnitIndex];
+  save.units[bahamutUnitIndex]={...makeBahamutCatUnit(),...existingBahamut,assetFolder:"Bahamut-Cat",spriteSlot:"Cats/Bahamut-Cat/slot.png",statsPath:"Cats/Bahamut-Cat/stats.json",assetsPath:"Cats/Bahamut-Cat/assets.json"};
+}
 const titanUnitIndex=save.units.findIndex(unit=>unit.name==="Titan Cat"||Number(unit.id)===9);
 if(titanUnitIndex>=0) {
   const existingTitan=save.units[titanUnitIndex];
@@ -134,22 +143,23 @@ let battleAssetsPromise = null;
 let battleLevelConfig = null;
 let battleLevelConfigPromise = null;
 let battleLevelName = "Korea";
-const BATTLE_ASSET_VERSION = "20261125-19";
+const BATTLE_ASSET_VERSION = "20261128-20";
 const BATTLE_ENEMY_SPRITE_CACHE = new Map();
 const BATTLE_SPRITE_PRELOAD_CACHE = new Map();
-const BATTLE_ATTACK_FRAME_RATE = 8;
+const BATTLE_ATTACK_FRAME_RATE = 20;
 const BATTLE_ASSETS = {
-  cat: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/cat/slot.png"},
-  doge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/doge/slot.png"},
-  "axe-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/axe-cat/slot.png"},
-  "cow-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:7.3,attackDuration:0.55,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Cow-Cat/slot.png"},
-  "bird-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:2.85,attackDuration:1.75,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bird-Cat/slot.png"},
-  "fish-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:5.66,attackDuration:1.77,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Fish-Cat/slot.png"},
-  "lizard-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:2.33,attackDuration:4.3,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Lizard-Cat/slot.png"},
-  "titan-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:2.23,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Titan-Cat/slot.png"},
-  "teacher-bun-bun": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:15,attackDuration:1.03,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/teacher-bun-bun/slot.png"},
-  "dark-emperor-nyandam": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:1.73,attackDuration:3.47,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
-  pigge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:1,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
+  cat: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/cat/slot.png"},
+  doge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/doge/slot.png"},
+  "axe-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/axe-cat/slot.png"},
+  "cow-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0.55,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Cow-Cat/slot.png"},
+  "bird-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1.75,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bird-Cat/slot.png"},
+  "fish-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1.77,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Fish-Cat/slot.png"},
+  "lizard-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:4.3,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Lizard-Cat/slot.png"},
+  "titan-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Titan-Cat/slot.png"},
+  "bahamut-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bahamut-Cat/slot.png"},
+  "teacher-bun-bun": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1.03,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/teacher-bun-bun/slot.png"},
+  "dark-emperor-nyandam": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:3.47,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
+  pigge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
 };
 const BATTLE_UNIT_STATS = {
   cat: {health:70,damage:6,price:1,speed:5,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:55,recharge:0.1,attackCooldown:1.15,AreaAttack:false,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
@@ -159,8 +169,9 @@ const BATTLE_UNIT_STATS = {
   "cow-cat": {health:125,damage:8,price:2,speed:12,spriteChangeSpeed:9,walkSpriteChangeSpeed:5.2,range:140,recharge:1.6,attackCooldown:0.55,AreaAttack:false,AttackTrait:"",AttackBoost:"",knockbackCount:5,knockbackThresholdPercent:25,knockbackDuration:0.58,knockbackDistance:5},
   "bird-cat": {health:95,damage:70,price:3,speed:5,spriteChangeSpeed:6,walkSpriteChangeSpeed:3,range:170,recharge:4.8,attackCooldown:1.75,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:4,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
   "fish-cat": {health:700,damage:180,price:5,speed:10,spriteChangeSpeed:7,walkSpriteChangeSpeed:4,range:150,recharge:13,attackCooldown:1.77,AreaAttack:1,AttackTrait:"Red",AttackBoost:"Strong",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
-  "lizard-cat": {health:800,damage:350,price:10,speed:10,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:400,recharge:0,attackCooldown:4.3,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
-  "titan-cat": {health:1000,damage:280,price:13,speed:8,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:150,recharge:0,attackCooldown:2.23,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:1,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
+  "lizard-cat": {health:450,damage:180,price:8,speed:6,spriteChangeSpeed:20,walkSpriteChangeSpeed:20,range:350,recharge:12,attackCooldown:5,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
+  "titan-cat": {health:1000,damage:280,price:13,speed:8,spriteChangeSpeed:20,walkSpriteChangeSpeed:20,range:150,recharge:0,attackCooldown:2.23,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:1,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
+  "bahamut-cat": {health:7792.21,damage:7792.21,price:15,speed:7,spriteChangeSpeed:20,walkSpriteChangeSpeed:20,range:260,recharge:60,attackCooldown:5.5,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.7,knockbackDistance:5},
   "teacher-bun-bun": {health:99999,damage:2250,speed:23,spriteChangeSpeed:8,walkSpriteChangeSpeed:5,range:200,yOffset:-22,killReward:8000,knockbackCount:10,knockbackThresholdPercent:25,knockbackDuration:0.52,knockbackDistance:5,attackCooldown:1.03,AreaAttack:1,traits:["Floating"]},
   "dark-emperor-nyandam": {health:99999,damage:1800,gameScale:1,speed:2,spriteChangeSpeed:4,walkSpriteChangeSpeed:1.5,range:500,killReward:1000,knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.9,knockbackDistance:2.5,attackCooldown:15.43,attackWindup:3.47,AreaAttack:1,traits:["Red"]},
   doge: {health:80,damage:3,speed:2.8,spriteChangeSpeed:5,range:85,killReward:25,knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5,attackCooldown:1.7,AreaAttack:false},
@@ -219,8 +230,8 @@ function battleUnitStats(unitOrKey) {
     const number = Number(value);
     return Number.isFinite(number) && number >= min ? number : fallback;
   };
-  const unitLevel = isObject && unit.kind !== "doge" ? Math.max(1,Math.floor(Number(unit.level)||1)) : 1;
-  const isCatUnit=isObject ? unit.kind!=="doge" : ["cat","tank-cat","axe-cat","gross-cat","cow-cat","bird-cat","fish-cat","lizard-cat","titan-cat"].includes(key);
+  const unitLevel = isObject ? Math.max(1,Math.floor(Number(unit.level)||1)) : 1;
+  const isCatUnit=isObject ? (unit.kind!=="doge"||unit.isCatUnit===true) : ["cat","tank-cat","axe-cat","gross-cat","cow-cat","bird-cat","fish-cat","lizard-cat","titan-cat","bahamut-cat"].includes(key);
   const levelMultiplier = 1 + Math.max(0,unitLevel-1)*0.15;
   const chapterEnemyMultiplier=!isCatUnit&&currentChapter===2?1.5:!isCatUnit&&currentChapter===3?4:1;
   const configuredGameScale=Number(config.gameScale);
@@ -270,6 +281,7 @@ function applyBattleStatsToEntity(entity,unitOrKey) {
   const stats = battleUnitStats(unitOrKey || entity);
   const oldMax = Math.max(1,Number(entity.maxHp)||stats.health);
   const wasFull = Number(entity.hp) >= oldMax - 0.001;
+  entity.level = stats.level;
   entity.maxHp = stats.health;
   entity.hp = wasFull ? stats.health : Math.min(stats.health,Math.max(0,Number(entity.hp)||0));
   entity.attackPower = stats.damage;
@@ -587,7 +599,8 @@ const CAT_UPGRADE_COSTS = {
   "gross-cat":[1300,2200,3400,4900,6700,8800,11200,13900,16900],
   "cow-cat":[800,1300,2000,2900,4000,5300,6800,8500,10400],
   "bird-cat":[1100,1900,3000,4400,6100,8100,10400,13000,15900],
-  "fish-cat":[1200,2000,3200,4700,6500,8600,11000,13700,16800]
+  "fish-cat":[1200,2000,3200,4700,6500,8600,11000,13700,16800],
+  "bahamut-cat":[25000,35000,50000,70000,95000,125000,160000,200000,250000,310000,380000,460000,550000,650000,760000,880000,1010000,1150000,1300000]
 };
 function baseUpgradeLevel(key) {
   return Math.max(1,Math.min(BASE_UPGRADE_MAX_LEVEL,Math.floor(Number(save.baseUpgrades&&save.baseUpgrades[key])||1)));
@@ -2177,12 +2190,22 @@ async function loadBattleLevelConfig() {
   })();
   return battleLevelConfigPromise;
 }
-function createBattleEnemy(enemyType,key,x,frameAt=0) {
+function createBattleEnemy(enemyType,key,x,frameAt=0,options={}) {
   const type=battleUnitKey(enemyType||"doge");
-  if(type==="titan-cat") return null;
-  const stats=battleUnitStats(type);
+  if(type==="titan-cat"&&!options.adminCat) return null;
+  const unitLevel=Math.max(1,Math.min(20,Math.floor(Number(options.level)||1)));
+  const stats=options.adminCat
+    ? battleUnitStats({...options.unit,kind:"doge",enemyType:type,isCatUnit:true,level:unitLevel})
+    : battleUnitStats(type);
+  if(options.adminCat&&options.unnervedLizard&&type==="lizard-cat") {
+    const multiplier=1+Math.max(0,unitLevel-1)*0.15;
+    stats.health=Math.round(800*multiplier);stats.damage=Math.round(350*multiplier);stats.price=10;
+    stats.speed=10;stats.range=400;stats.recharge=0;stats.attackCooldown=4.3;
+  }
   return {
-    key,kind:"doge",enemyType:type,x,hp:stats.health,maxHp:stats.health,attackPower:stats.damage,speed:stats.speed,
+    key,kind:"doge",enemyType:type,unitId:options.adminCat?options.unit?.id:undefined,
+    isAdminCat:Boolean(options.adminCat),isCatUnit:Boolean(options.adminCat),level:unitLevel,
+    x,hp:stats.health,maxHp:stats.health,attackPower:stats.damage,speed:stats.speed,
     statsSnapshot:{...stats},baseSpeed:stats.speed,range:stats.range,spriteChangeSpeed:stats.spriteChangeSpeed,walkSpriteChangeSpeed:stats.walkSpriteChangeSpeed,
     attackCooldown:stats.attackCooldown,attackWindup:stats.attackWindup,attackIntervalScale:0.9+Math.random()*0.2,hasEnteredCombatRange:false,nextAttackAt:0,currentTargetKey:"",areaAttack:Number(stats.areaAttack)||0,
     mode:"moving",attackTimer:0,animUntil:0,attackEndsAt:0,hitUntil:0,frameAt,killReward:stats.killReward,
@@ -2362,7 +2385,7 @@ function loadBattleAssetManifests() {
       if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
       else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
       if(typeof data.attackSprite==="string") current.attackSprite=data.attackSprite;
-      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.min(30,Number(data.attackFrameRate));
+      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.max(20,Math.min(30,Number(data.attackFrameRate)));
       if(Number.isFinite(Number(data.attackDuration))&&Number(data.attackDuration)>=0.1) current.attackDuration=Math.min(5,Number(data.attackDuration));
       if(Array.isArray(data.damagedFrames)) current.damagedFrames=data.damagedFrames;
       if(Array.isArray(data.knockbackFrames)) current.knockbackFrames=data.knockbackFrames;
@@ -2419,7 +2442,7 @@ function loadBattleAssetManifests() {
             if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
       else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
       if(typeof data.attackSprite==="string") current.attackSprite=data.attackSprite;
-      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.min(30,Number(data.attackFrameRate));
+      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.max(20,Math.min(30,Number(data.attackFrameRate)));
       if(Number.isFinite(Number(data.attackDuration))&&Number(data.attackDuration)>=0.1) current.attackDuration=Math.min(5,Number(data.attackDuration));
             if(Array.isArray(data.damagedFrames)) current.damagedFrames=data.damagedFrames;
             if(Array.isArray(data.knockbackFrames)) current.knockbackFrames=data.knockbackFrames;
@@ -2450,6 +2473,7 @@ function loadBattleAssetManifests() {
       for(const entity of [...battleState.playerUnits,...battleState.enemies]) {
         const unit=entity.kind==="cat"
           ? save.units.find(item=>String(item.id)===String(entity.unitId))||entity
+          : entity.isAdminCat ? {...entity,kind:"doge",isCatUnit:true,level:entity.level}
           : (entity.enemyType||"doge");
         applyBattleStatsToEntity(entity,unit);
         updateBattleEntityView(entity);
@@ -2470,10 +2494,13 @@ function loadBattleAssetManifests() {
   });
   return battleAssetsPromise;
 }
-function preloadBattleManifestSprites() {
+async function preloadBattleManifestSprites() {
   const paths=new Set();
   const activeKeys=new Set(save.units.map(unit=>battleUnitKey(unit)));
   for(const rule of battleLevelConfig?.enemySpawns||[]) activeKeys.add(battleUnitKey(rule.enemy));
+  for(const entity of [...(battleState?.playerUnits||[]),...(battleState?.enemies||[])]) {
+    activeKeys.add(battleUnitKey(entity.kind==="cat" ? save.units.find(unit=>String(unit.id)===String(entity.unitId))||entity : entity.enemyType||"doge"));
+  }
   for(const key of activeKeys) {
     const assets=BATTLE_ASSETS[key]; if(!assets) continue;
     for(const field of ["moving","attacks","damagedFrames","knockbackFrames"]) {
@@ -2481,12 +2508,38 @@ function preloadBattleManifestSprites() {
     }
     for(const field of ["idle","attack","attackSprite","damaged"]) if(typeof assets[field]==="string"&&assets[field]) paths.add(assets[field]);
   }
+  const jobs=[];
   for(const path of paths) {
-    const url=battleAssetUrl(path); if(!url||BATTLE_SPRITE_PRELOAD_CACHE.has(url)) continue;
-    const image=new Image(); image.decoding="async";
-    image.onerror=()=>{BATTLE_SPRITE_PRELOAD_CACHE.delete(url);console.warn("Battle sprite preload failed:",url);};
-    BATTLE_SPRITE_PRELOAD_CACHE.set(url,image); image.src=url;
+    const url=battleAssetUrl(path); if(!url) continue;
+    if(BATTLE_SPRITE_PRELOAD_CACHE.has(url)) { jobs.push(BATTLE_SPRITE_PRELOAD_CACHE.get(url)); continue; }
+    const promise=new Promise(resolve=>{
+      const attempt=retry=>{
+        const image=new Image();
+        image.decoding="async";
+        image.onload=async()=>{try{if(typeof image.decode==="function") await image.decode();}catch{} resolve(true);};
+        image.onerror=()=>{
+          if(retry<1&&!url.startsWith("data:")) {
+            let retryUrl=url;
+            try{const parsed=new URL(url);parsed.searchParams.set("spriteRetry","1");retryUrl=parsed.href;}catch{}
+            const retryImage=new Image();
+            retryImage.decoding="async";
+            retryImage.onload=async()=>{try{if(typeof retryImage.decode==="function") await retryImage.decode();}catch{} resolve(true);};
+            retryImage.onerror=()=>{BATTLE_SPRITE_PRELOAD_CACHE.delete(url);console.warn("Battle sprite preload failed after retry:",url);resolve(false);};
+            retryImage.src=retryUrl;
+            return;
+          }
+          BATTLE_SPRITE_PRELOAD_CACHE.delete(url);
+          console.warn("Battle sprite preload failed:",url);
+          resolve(false);
+        };
+        image.src=url;
+      };
+      attempt(0);
+    });
+    BATTLE_SPRITE_PRELOAD_CACHE.set(url,promise);
+    jobs.push(promise);
   }
+  return Promise.allSettled(jobs);
 }
 function battleAssetUrl(path) {
   if (!path) return "";
@@ -2556,8 +2609,8 @@ function battleImageFor(entity) {
   const elapsed=battleState?battleState.elapsed:0;
   const animationMode=battleAnimationMode(entity,elapsed);
   if(assetKey==="those-guys"&&animationMode==="idle") return battleAssetUrl("enemys/those-guys/idle.png");
-  const configuredAttackRate=Math.max(1,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
-  const frameRate=animationMode==="attack" ? configuredAttackRate : Math.max(0.5,Number(entity.spriteChangeSpeed||entityStats.spriteChangeSpeed||6));
+  const configuredAttackRate=Math.max(20,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
+  const frameRate=animationMode==="attack" ? configuredAttackRate : Math.max(20,Math.min(30,Number(entity.spriteChangeSpeed||entityStats.spriteChangeSpeed||20)));
   if(animationMode==="idle") return battleAssetUrl(assets.idle||(assets.moving&&assets.moving[0])||"");
   if(animationMode==="dead"||animationMode==="knockback") {
     const frames=assets.knockbackFrames&&assets.knockbackFrames.length?assets.knockbackFrames:(assets.damagedFrames&&assets.damagedFrames.length?assets.damagedFrames:[]);
@@ -2583,7 +2636,7 @@ function battleImageFor(entity) {
   if(entity.kind==="cat"&&animationMode==="moving") {
     const walkingFrames=(Array.isArray(assets.moving)?assets.moving:[]).filter(path=>typeof path==="string"&&path.length>0);
     if(walkingFrames.length) {
-      const walkRate=Math.max(0.5,Number(entity.walkSpriteChangeSpeed||entityStats.walkSpriteChangeSpeed||2.5));
+      const walkRate=Math.max(20,Math.min(30,Number(entity.walkSpriteChangeSpeed||entityStats.walkSpriteChangeSpeed||20)));
       const walkStart=Number.isFinite(Number(entity.walkStartedAt))?Number(entity.walkStartedAt):elapsed;
       const walkElapsed=Math.max(0,elapsed-walkStart);
       const frameIndex=Math.floor(walkElapsed*walkRate)%walkingFrames.length;
@@ -2870,6 +2923,7 @@ function updateBattleEntityView(entity) {
   element.classList.toggle("is-damaged",animationMode==="damaged");
   element.classList.toggle("is-knockback",animationMode==="knockback");
   element.classList.toggle("is-dead",animationMode==="dead");
+  element.classList.toggle("is-admin-cat-enemy",Boolean(entity.isAdminCat));
   const sprite = element.querySelector(".fight-unit-sprite");
   const source = battleImageFor(entity);
   if (!sprite) return;
@@ -2906,12 +2960,14 @@ function updateBattleEntityView(entity) {
     sprite.dataset.normalizedSource="";
     sprite.dataset.activeSource=source;
     sprite.dataset.fallbackTried="";
+    sprite.dataset.retryCount="0";
     sprite.classList.remove("sprite-load-failed");
     sprite.onload=()=>{
       if(sprite.dataset.activeSource!==source) return;
       sprite.classList.remove("sprite-load-failed");
       sprite.style.visibility="";
       sprite.dataset.fallbackTried="";
+      sprite.dataset.retryCount="0";
       if(source.includes("#frame=")&&sprite.dataset.normalizedSource!==source){
         let externalFrame=false;
         try {
@@ -2931,20 +2987,20 @@ function updateBattleEntityView(entity) {
     };
     sprite.onerror=()=>{
       if(sprite.dataset.activeSource!==source) return;
-      if (!sprite.dataset.fallbackTried) {
-        sprite.dataset.fallbackTried="1";
+      const retries=Number(sprite.dataset.retryCount)||0;
+      if(retries<2&&!source.startsWith("data:")) {
+        sprite.dataset.retryCount=String(retries+1);
         try {
-          const fallbackUrl=new URL(source);
-          if(fallbackUrl.searchParams.has("v")) {
-            fallbackUrl.searchParams.delete("v");
-            sprite.src=fallbackUrl.href;
-            return;
-          }
+          const retryUrl=new URL(source);
+          if(retries===0) retryUrl.searchParams.delete("v");
+          else retryUrl.searchParams.set("spriteRetry","2");
+          sprite.src=retryUrl.href;
+          return;
         } catch {}
       }
       sprite.onerror=null;
       sprite.classList.add("sprite-load-failed");
-      console.warn("Battle Cats sprite could not load:",source);
+      console.warn("Battle Cats sprite could not load after retries:",source);
     };
     sprite.src=source;
   }
@@ -3136,20 +3192,25 @@ function attemptBattleEnemySpawn(state) {
     rule.nextAttemptAt=state.elapsed+rule.intervalMin+Math.random()*(rule.intervalMax-rule.intervalMin);
   }
 }
-function spawnPlayerCat(unit) {
+function spawnPlayerCat(unit,options={}) {
   if (!battleState || battleState.ended) return;
   const stats = battleUnitStats(unit);
+  if(options.unnervedLizard&&battleUnitKey(unit)==="lizard-cat") {
+    const multiplier=1+Math.max(0,Math.floor(Number(unit.level)||1)-1)*0.15;
+    stats.health=Math.round(800*multiplier);stats.damage=Math.round(350*multiplier);stats.price=10;
+    stats.speed=10;stats.range=400;stats.recharge=0;stats.attackCooldown=4.3;
+  }
   const cost = stats.price;
   const cooldown = 0;
-  if (battleState.money < cost) return notify("Not enough money to deploy "+unit.name+".");
+  if (!options.free && battleState.money < cost) return notify("Not enough money to deploy "+unit.name+".");
   if (cooldown > 0.05) return notify(unit.name+" is recharging.");
-  battleState.money -= cost;
+  if(!options.free) battleState.money -= cost;
   battleState.cooldowns[unit.id] = 0;
   battleState.cooldownWasActive[String(unit.id)] = false;
   const walkSpeedModifier = [0,2,-2][Math.floor(Math.random()*3)];
   const entity = {
-    key:"cat-"+battleState.nextUnitKey++,kind:"cat",unitId:unit.id,name:unit.name,
-    x:battleBaseCenterPercent("cat"),walkSpeedModifier,statsSnapshot:{...stats},baseSpeed:stats.speed,
+    key:"cat-"+battleState.nextUnitKey++,kind:"cat",unitId:unit.id,name:unit.name,level:Math.max(1,Math.floor(Number(unit.level)||1)),
+    isAdminSpawn:options.free===true,walkSpeedModifier,statsSnapshot:{...stats},baseSpeed:stats.speed,
     hp:stats.health,maxHp:stats.health,attackPower:stats.damage,areaAttack:Number(stats.areaAttack)||0,
     AttackTrait:stats.AttackTrait,AttackBoost:stats.AttackBoost,traits:stats.traits,
     speed:Math.max(1,stats.speed+walkSpeedModifier),range:stats.range,spriteChangeSpeed:stats.spriteChangeSpeed,attackCooldown:stats.attackCooldown,attackWindup:stats.attackWindup,
@@ -3289,7 +3350,7 @@ function battleAttackAnimationDuration(attacker,fallbackDuration=0.6) {
   const assets=BATTLE_ASSETS[key] || (attacker.kind==="cat" ? BATTLE_ASSETS.cat : BATTLE_ASSETS.doge);
   const frames=Array.isArray(assets.attacks) ? assets.attacks : [];
   if(typeof assets.attackSprite==="string"&&assets.attackSprite.trim()) return Math.max(0.1,Number(assets.attackDuration)||fallbackDuration);
-  const frameRate=Math.max(1,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
+  const frameRate=Math.max(20,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
   return frames.length ? frames.length/frameRate : Math.max(0.1,Number(assets.attackDuration)||fallbackDuration);
 }
 function battleAreaBaseTarget(attacker) {
@@ -3317,7 +3378,7 @@ function startBattleAttack(attacker,now,cooldown,animationDuration,target=null,b
   attacker.attackEndsAt=attacker.animUntil;
   attacker.attackSoundPending=true;
   attacker.attackHitLanded=false;
-  attacker.pendingAttackAt=now+Math.max(0.1,Number(attacker.attackWindup)||animationDuration*0.62);
+  attacker.pendingAttackAt=attacker.animUntil;
   attacker.pendingAttackTargetKey=target ? target.key : "";
   attacker.pendingAttackBase=baseTarget;
   attacker.pendingAttackDamage=Number(attacker.attackPower)||8;
@@ -3821,8 +3882,12 @@ function updateFightUI() {
 }
 
 
+function adminCatOptions() {
+  return save.units.slice().sort((a,b)=>Number(a.id)-Number(b.id))
+    .map(unit=>'<option value="'+upgradeEscape(battleUnitKey(unit))+'">'+upgradeEscape(unit.name)+' (ID '+Number(unit.id)+')</option>').join("");
+}
 function adminEnemyTypes() {
-  const catTypes=new Set(["cat","tank-cat","axe-cat","gross-cat","cow-cat","bird-cat","fish-cat"]);
+  const catTypes=new Set(["cat","tank-cat","axe-cat","gross-cat","cow-cat","bird-cat","fish-cat","lizard-cat","titan-cat","bahamut-cat"]);
   return Object.keys(BATTLE_UNIT_STATS).filter(type=>!catTypes.has(type)).sort();
 }
 function adminEnemyLabel(type) {
@@ -3831,18 +3896,30 @@ function adminEnemyLabel(type) {
 }
 function renderBattleAdminPanel() {
   const enemyOptions=adminEnemyTypes().map(type=>'<option value="'+type+'">'+adminEnemyLabel(type)+'</option>').join("");
+  const catOptions=adminCatOptions();
   return '<aside class="battle-admin-panel" aria-label="Battle testing admin panel" '+(adminPanelOpen?"":"hidden")+'>'+
     '<header class="battle-admin-header"><div><strong>DEVELOPER TEST PANEL</strong><small>LOCAL BATTLE TESTING TOOLS</small></div><button type="button" data-admin="close" aria-label="Close admin panel">×</button></header>'+
     '<div class="battle-admin-content">'+
       '<p class="battle-admin-status" data-admin-status>Battle testing tools ready.</p>'+
-      '<section class="battle-admin-section"><h3>UPGRADES & ECONOMY</h3>'+
-        '<button class="battle-admin-primary" type="button" data-admin="max-upgrades">UNLOCK ALL CATS · MAX ALL UPGRADES · 999M XP</button>'+
+      '<section class="battle-admin-section"><h3>UNLOCKS & ECONOMY</h3>'+
+        '<button class="battle-admin-primary" type="button" data-admin="toggle-unlock">INSTANT UNLOCK: OFF</button>'+
+        '<button class="battle-admin-primary" type="button" data-admin="max-upgrades">MAX ALL UPGRADES · 999M XP</button>'+
         '<div class="battle-admin-grid">'+
           '<button type="button" data-admin="toggle-money">INFINITE MONEY: OFF</button>'+
           '<button type="button" data-admin="toggle-recharge">INSTANT RECHARGE: OFF</button>'+
           '<button type="button" data-admin="toggle-god">GOD MODE: OFF</button>'+
           '<button type="button" data-admin="max-speed">SET 3× SPEED</button>'+
         '</div>'+
+      '</section>'+
+      '<section class="battle-admin-section"><h3>CAT SPAWNER</h3>'+
+        '<label class="battle-admin-label" for="admin-cat-select">Cat</label>'+
+        '<select id="admin-cat-select" class="battle-admin-select">'+catOptions+'</select>'+
+        '<div class="battle-admin-cat-grid">'+
+          '<label class="battle-admin-label" for="admin-cat-level">Level <input id="admin-cat-level" type="number" min="1" max="20" value="1"></label>'+
+          '<label class="battle-admin-label" for="admin-cat-side">Team <select id="admin-cat-side" class="battle-admin-select"><option value="player">Your team</option><option value="enemy">Enemy team</option></select></label>'+
+        '</div>'+
+        '<label class="battle-admin-label battle-admin-check" for="admin-lizard-unnerfed"><input id="admin-lizard-unnerfed" type="checkbox"> Spawn Lizard Cat with original unnerfed stats (your team only)</label>'+
+        '<button class="battle-admin-primary" type="button" data-admin="spawn-cat">SPAWN SELECTED CAT</button>'+
       '</section>'+
       '<section class="battle-admin-section"><h3>ENEMY SPAWNER</h3>'+
         '<label class="battle-admin-label" for="admin-enemy-select">Enemy type</label>'+
@@ -3858,7 +3935,7 @@ function renderBattleAdminPanel() {
           '<button type="button" data-admin="win">INSTANT STAGE WIN</button>'+
         '</div>'+
       '</section>'+
-      '<small class="battle-admin-footnote">Secret toggle: type the access phrase again to close this panel. Changes to upgrades and XP are saved.</small>'+
+      '<small class="battle-admin-footnote">Type the admin access code again to close this panel. All unlocks and stage progress can be switched off above.</small>'+
     '</div>'+
   '</aside>';
 }
@@ -3874,6 +3951,7 @@ function refreshBattleAdminPanel() {
     button.classList.toggle("is-active",Boolean(active));
     button.setAttribute("aria-pressed",active?"true":"false");
   };
+  setLabel("toggle-unlock","INSTANT UNLOCK: "+(save.adminInstantUnlock?"ON":"OFF"),save.adminInstantUnlock);
   setLabel("toggle-money","INFINITE MONEY: "+(state.adminInfiniteMoney?"ON":"OFF"),state.adminInfiniteMoney);
   setLabel("toggle-recharge","INSTANT RECHARGE: "+(state.adminInstantRecharge?"ON":"OFF"),state.adminInstantRecharge);
   setLabel("toggle-god","GOD MODE: "+(state.adminGodMode?"ON":"OFF"),state.adminGodMode);
@@ -3904,21 +3982,58 @@ function setAdminInfiniteMoney(enabled) {
 }
 function ensureAllAdminTestCats() {
   const candidates=[
-    {id:2,name:"Tank Cat",level:1,deployCost:1,hp:300,attack:8,range:25,speed:5,recharge:0.1,assetFolder:"tank-cat",spriteSlot:"Cats/tank-cat/slot.png",statsPath:"Cats/tank-cat/stats.json",assetsPath:"Cats/tank-cat/assets.json"},
-    makeAxeCatUnit(),makeGrossCatUnit(),makeCowCatUnit(),makeBirdCatUnit(),makeFishCatUnit()
+    {id:2,name:"Tank Cat",level:1,deployCost:1,hp:300,attack:8,range:25,speed:3,recharge:0.1,assetFolder:"tank-cat",spriteSlot:"Cats/tank-cat/slot.png",statsPath:"Cats/tank-cat/stats.json",assetsPath:"Cats/tank-cat/assets.json"},
+    makeAxeCatUnit(),makeGrossCatUnit(),makeCowCatUnit(),makeBirdCatUnit(),makeFishCatUnit(),makeLizardCatUnit(),makeTitanCatUnit(),makeBahamutCatUnit()
   ];
   for(const unit of candidates) {
-    if(!save.units.some(existing=>String(existing.id)===String(unit.id))) save.units.push({...unit});
+    const existing=save.units.find(item=>String(item.id)===String(unit.id));
+    if(!existing) save.units.push({...unit});
+    else Object.assign(existing,{assetFolder:unit.assetFolder,spriteSlot:unit.spriteSlot,statsPath:unit.statsPath,assetsPath:unit.assetsPath});
   }
-  save.units.forEach(unit=>unit.level=10);
-  save.equipped=save.units.map(unit=>unit.id);
+  save.units.sort((a,b)=>Number(a.id)-Number(b.id));
+  return save.units;
+}
+function setAdminInstantUnlock(enabled) {
+  const next=Boolean(enabled);
+  if(next===Boolean(save.adminInstantUnlock)) return;
+  if(next) {
+    save.adminUnlockBaseline={
+      stageClears:Number(save.stageClears)||0,
+      chapterClears:{...save.chapterClears},
+      units:JSON.parse(JSON.stringify(save.units)),
+      equipped:save.equipped.slice()
+    };
+    save.adminInstantUnlock=true;
+    ensureAllAdminTestCats();
+    save.stageClears=46;
+    save.chapterClears["2"]=46;
+    save.chapterClears["3"]=46;
+  } else {
+    const baseline=save.adminUnlockBaseline;
+    if(baseline) {
+      save.stageClears=Math.max(0,Math.min(46,Number(baseline.stageClears)||0));
+      save.chapterClears={...defaults.chapterClears,...(baseline.chapterClears||{})};
+      save.units=Array.isArray(baseline.units)?baseline.units:defaults.units.map(unit=>({...unit}));
+      save.equipped=Array.isArray(baseline.equipped)?baseline.equipped.slice(0,10):[1];
+    }
+    save.adminInstantUnlock=false;
+    delete save.adminUnlockBaseline;
+  }
+  save.chapterClears["2"]=Math.max(0,Math.min(46,Number(save.chapterClears["2"])||0));
+  save.chapterClears["3"]=Math.max(0,Math.min(46,Number(save.chapterClears["3"])||0));
+  save.units.forEach(unit=>unit.level=Math.max(1,Math.min(currentCatMaxLevel(),Math.floor(Number(unit.level)||1))));
+  persist();
+  battleAssetsPromise=null;
+  render();
+  refreshBattleAdminPanel();
+  notify(next?"All Cats and all 46 stages in all three chapters are unlocked.":"Instant unlock disabled. Your previous Cats and stage progress were restored.");
 }
 function applyAdminMaxUpgrades() {
   if(!battleState) return;
   ensureAllAdminTestCats();
   Object.keys(save.baseUpgrades||{}).forEach(key=>save.baseUpgrades[key]=BASE_UPGRADE_MAX_LEVEL);
   save.xp=999999999;
-  save.units.forEach(unit=>unit.level=10);
+  save.units.forEach(unit=>unit.level=currentCatMaxLevel());
   const state=battleState;
   state.workerLevel=8;
   state.maxMoney=150+(baseUpgradeLevel("workerCatWallet")-1)*100;
@@ -4010,6 +4125,38 @@ function spawnAdminEnemyAt(enemyType,x) {
   updateBattleEntityView(enemy);
   return enemy;
 }
+async function spawnAdminCatFromPanel() {
+  if(!battleState||battleState.ended||scene!=="fight") return;
+  const state=battleState;
+  await loadBattleAssetManifests();
+  if(battleState!==state||scene!=="fight") return;
+  const select=stage.querySelector("#admin-cat-select");
+  const levelInput=stage.querySelector("#admin-cat-level");
+  const sideSelect=stage.querySelector("#admin-cat-side");
+  const unnerfedInput=stage.querySelector("#admin-lizard-unnerfed");
+  const unit=save.units.find(item=>battleUnitKey(item)===(select?.value||"cat"));
+  if(!unit) return notify("Select a Cat first.");
+  const level=Math.max(1,Math.min(20,Math.floor(Number(levelInput?.value)||1)));
+  const side=sideSelect?.value==="enemy"?"enemy":"player";
+  const unnerfedLizard=Boolean(unnerfedInput?.checked)&&battleUnitKey(unit)==="lizard-cat"&&side==="player";
+  const selected={...unit,level};
+  if(side==="player") {
+    spawnPlayerCat(selected,{free:true,unnerfedLizard});
+  } else {
+    const type=battleUnitKey(unit);
+    const x=battleBaseCenterPercent("enemy");
+    const enemy=createBattleEnemy(type,"admin-cat-"+battleState.nextEnemyKey++,x,Math.floor(Math.random()*1000),{
+      adminCat:true,unit:selected,level
+    });
+    if(!enemy) return notify("That Cat could not be spawned as an enemy.");
+    battleState.enemies.push(enemy);
+    ensureBattleEntityNode(enemy);
+    updateBattleEntityView(enemy);
+  }
+  updateFightUI();
+  refreshBattleAdminPanel();
+  notify("Spawned Level "+level+" "+unit.name+" on the "+(side==="player"?"player":"enemy")+" team"+(unnerfedLizard?" (unnerfed)":"")+".");
+}
 async function spawnAdminEnemyTypes(types) {
   if(!battleState||battleState.ended||scene!=="fight") return;
   const requested=(types||[]).map(battleUnitKey).filter(type=>BATTLE_UNIT_STATS[type]);
@@ -4057,6 +4204,15 @@ async function handleBattleAdminAction(action) {
     adminPanelOpen=false;
     const panel=stage.querySelector(".battle-admin-panel");
     if(panel) panel.hidden=true;
+    return;
+  }
+  if(action==="toggle-unlock") {
+    setAdminInstantUnlock(!save.adminInstantUnlock);
+    return;
+  }
+  if(action==="spawn-cat") {
+    if(state.ended) return notify("Restart the stage before spawning test Cats.");
+    await spawnAdminCatFromPanel();
     return;
   }
   if(action==="max-upgrades") {
@@ -4146,6 +4302,7 @@ function handleAdminAccessCodeKey(event) {
   if(adminCodeKeyBuffer.length===ADMIN_ACCESS_CODE.length&&adminCodeKeyBuffer.map(item=>item.key).join("")===ADMIN_ACCESS_CODE) {
     adminCodeKeyBuffer=[];
     toggleBattleAdminPanel();
+    if(adminPanelOpen&&save.adminInstantUnlock!==true) setAdminInstantUnlock(true);
     event.preventDefault();
     event.stopImmediatePropagation();
     return true;
