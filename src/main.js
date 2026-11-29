@@ -96,7 +96,6 @@ if(Number(save.stageClears)>=24&&!save.units.some(unit=>unit.name==="Titan Cat"|
 save.chapterClears={...defaults.chapterClears,...(save.chapterClears||{})};
 save.chapterClears["2"]=Math.max(0,Math.min(46,Math.floor(Number(save.chapterClears["2"])||0)));
 save.chapterClears["3"]=Math.max(0,Math.min(46,Math.floor(Number(save.chapterClears["3"])||0)));
-if(Number(save.chapterClears["3"])>=46&&!save.units.some(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10)) save.units.push(makeBahamutCatUnit());
 const bahamutUnitIndex=save.units.findIndex(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10);
 if(bahamutUnitIndex>=0) {
   const existingBahamut=save.units[bahamutUnitIndex];
