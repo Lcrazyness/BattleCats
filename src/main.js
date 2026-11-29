@@ -2197,7 +2197,7 @@ function createBattleEnemy(enemyType,key,x,frameAt=0,options={}) {
   const stats=options.adminCat
     ? battleUnitStats({...options.unit,kind:"doge",enemyType:type,isCatUnit:true,level:unitLevel})
     : battleUnitStats(type);
-  if(options.adminCat&&options.unnervedLizard&&type==="lizard-cat") {
+  if(options.adminCat&&options.unnerfedLizard&&type==="lizard-cat") {
     const multiplier=1+Math.max(0,unitLevel-1)*0.15;
     stats.health=Math.round(800*multiplier);stats.damage=Math.round(350*multiplier);stats.price=10;
     stats.speed=10;stats.range=400;stats.recharge=0;stats.attackCooldown=4.3;
@@ -3195,7 +3195,7 @@ function attemptBattleEnemySpawn(state) {
 function spawnPlayerCat(unit,options={}) {
   if (!battleState || battleState.ended) return;
   const stats = battleUnitStats(unit);
-  if(options.unnervedLizard&&battleUnitKey(unit)==="lizard-cat") {
+  if(options.unnerfedLizard&&battleUnitKey(unit)==="lizard-cat") {
     const multiplier=1+Math.max(0,Math.floor(Number(unit.level)||1)-1)*0.15;
     stats.health=Math.round(800*multiplier);stats.damage=Math.round(350*multiplier);stats.price=10;
     stats.speed=10;stats.range=400;stats.recharge=0;stats.attackCooldown=4.3;
@@ -4048,7 +4048,7 @@ function applyAdminMaxUpgrades() {
   persist();
   battleAssetsPromise=null;
   render();
-  notify("All Cats unlocked and level 10. Base upgrades maxed. 999M XP added.");
+  notify("All Cats unlocked and leveled to the current cap. Base upgrades maxed. 999M XP added.");
   refreshBattleAdminPanel();
 }
 async function loadAdminEnemyAssets(enemyType) {
