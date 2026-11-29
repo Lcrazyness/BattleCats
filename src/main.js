@@ -144,7 +144,7 @@ let battleAssetsPromise = null;
 let battleLevelConfig = null;
 let battleLevelConfigPromise = null;
 let battleLevelName = "Korea";
-const BATTLE_ASSET_VERSION = "20261129-01";
+const BATTLE_ASSET_VERSION = "20261129-02";
 const BATTLE_ENEMY_SPRITE_CACHE = new Map();
 const BATTLE_SPRITE_PRELOAD_CACHE = new Map();
 const BATTLE_ATTACK_FRAME_RATE = 8;
@@ -157,7 +157,7 @@ const BATTLE_ASSETS = {
   "fish-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:5.66,attackDuration:1.77,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Fish-Cat/slot.png"},
   "lizard-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:2.33,attackDuration:4.3,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Lizard-Cat/slot.png"},
   "titan-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Titan-Cat/slot.png"},
-  "bahamut-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bahamut-Cat/slot.png"},
+  "bahamut-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:10,maxFrameRate:10,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bahamut-Cat/slot.png"},
   "teacher-bun-bun": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:15,attackDuration:1.03,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/teacher-bun-bun/slot.png"},
   "dark-emperor-nyandam": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:1.73,attackDuration:3.47,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
   pigge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:1,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
@@ -2621,7 +2621,12 @@ function battleAnimationSpriteCount(assets) {
 }
 function battleFrameRate(frames,normalRate,assets=null) {
   const spriteCount=assets?battleAnimationSpriteCount(assets):(Array.isArray(frames)?frames.length:0);
-  if(spriteCount>20) return 20;
+  if(spriteCount>20) {
+    const configuredMaxRate=Number(assets&&assets.maxFrameRate);
+    return Number.isFinite(configuredMaxRate)&&configuredMaxRate>0
+      ? Math.max(0.5,Math.min(20,configuredMaxRate))
+      : 20;
+  }
   const rate=Number(normalRate);
   return Math.max(0.5,Math.min(30,Number.isFinite(rate)&&rate>0?rate:6));
 }
