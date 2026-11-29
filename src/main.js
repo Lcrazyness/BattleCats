@@ -3094,8 +3094,12 @@ function battleBaseContactPercent(side) {
   const metrics=battleLayoutMetrics();
   const geometry=side==="cat"?metrics.catBase:metrics.enemyBase;
   const unitHalf=metrics.unitWidth/2/metrics.width*100;
-  if(side==="cat") return Math.max(2,geometry.center-geometry.halfWidth-unitHalf-0.3);
-  return Math.min(98,geometry.center+geometry.halfWidth+unitHalf+0.3);
+  if(side==="cat") {
+    const playerSideSpawn=geometry.center-geometry.halfWidth-unitHalf-0.3;
+    return Math.max(52,Math.max(2,playerSideSpawn));
+  }
+  const enemySideSpawn=geometry.center+geometry.halfWidth+unitHalf+0.3;
+  return Math.min(48,Math.min(98,enemySideSpawn));
 }
 function battleRangePercent(range) {
   const width=battleLayoutMetrics().width;
