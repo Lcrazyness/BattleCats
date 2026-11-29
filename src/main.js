@@ -142,23 +142,23 @@ let battleAssetsPromise = null;
 let battleLevelConfig = null;
 let battleLevelConfigPromise = null;
 let battleLevelName = "Korea";
-const BATTLE_ASSET_VERSION = "20261128-21";
+const BATTLE_ASSET_VERSION = "20261128-23";
 const BATTLE_ENEMY_SPRITE_CACHE = new Map();
 const BATTLE_SPRITE_PRELOAD_CACHE = new Map();
-const BATTLE_ATTACK_FRAME_RATE = 20;
+const BATTLE_ATTACK_FRAME_RATE = 8;
 const BATTLE_ASSETS = {
-  cat: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/cat/slot.png"},
-  doge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/doge/slot.png"},
-  "axe-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/axe-cat/slot.png"},
-  "cow-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0.55,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Cow-Cat/slot.png"},
-  "bird-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1.75,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bird-Cat/slot.png"},
-  "fish-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1.77,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Fish-Cat/slot.png"},
-  "lizard-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:4.3,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Lizard-Cat/slot.png"},
-  "titan-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Titan-Cat/slot.png"},
+  cat: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/cat/slot.png"},
+  doge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/doge/slot.png"},
+  "axe-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/axe-cat/slot.png"},
+  "cow-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:7.3,attackDuration:0.55,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Cow-Cat/slot.png"},
+  "bird-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:2.85,attackDuration:1.75,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bird-Cat/slot.png"},
+  "fish-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:5.66,attackDuration:1.77,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Fish-Cat/slot.png"},
+  "lizard-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:2.33,attackDuration:4.3,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Lizard-Cat/slot.png"},
+  "titan-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Titan-Cat/slot.png"},
   "bahamut-cat": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:0,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"Cats/Bahamut-Cat/slot.png"},
-  "teacher-bun-bun": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1.03,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/teacher-bun-bun/slot.png"},
-  "dark-emperor-nyandam": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:3.47,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
-  pigge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:20,attackDuration:1,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
+  "teacher-bun-bun": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:15,attackDuration:1.03,damagedFrames:[],knockbackFrames:[],damaged:"",idle:"",slot:"enemys/teacher-bun-bun/slot.png"},
+  "dark-emperor-nyandam": {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:1.73,attackDuration:3.47,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
+  pigge: {moving:[],attacks:[],attack:"",attackSprite:"",attackFrameRate:6,attackDuration:1,damagedFrames:[],knockbackFrames:[],damaged:"",idle:""},
 };
 const BATTLE_UNIT_STATS = {
   cat: {health:70,damage:6,price:1,speed:5,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:55,recharge:0.1,attackCooldown:1.15,AreaAttack:false,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
@@ -168,9 +168,9 @@ const BATTLE_UNIT_STATS = {
   "cow-cat": {health:125,damage:8,price:2,speed:12,spriteChangeSpeed:9,walkSpriteChangeSpeed:5.2,range:140,recharge:1.6,attackCooldown:0.55,AreaAttack:false,AttackTrait:"",AttackBoost:"",knockbackCount:5,knockbackThresholdPercent:25,knockbackDuration:0.58,knockbackDistance:5},
   "bird-cat": {health:95,damage:70,price:3,speed:5,spriteChangeSpeed:6,walkSpriteChangeSpeed:3,range:170,recharge:4.8,attackCooldown:1.75,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:4,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
   "fish-cat": {health:700,damage:180,price:5,speed:10,spriteChangeSpeed:7,walkSpriteChangeSpeed:4,range:150,recharge:13,attackCooldown:1.77,AreaAttack:1,AttackTrait:"Red",AttackBoost:"Strong",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
-  "lizard-cat": {health:450,damage:180,price:8,speed:6,spriteChangeSpeed:20,walkSpriteChangeSpeed:20,range:350,recharge:12,attackCooldown:5,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
-  "titan-cat": {health:1000,damage:280,price:13,speed:8,spriteChangeSpeed:20,walkSpriteChangeSpeed:20,range:150,recharge:0,attackCooldown:2.23,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:1,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
-  "bahamut-cat": {health:7792.21,damage:7792.21,price:15,speed:7,spriteChangeSpeed:20,walkSpriteChangeSpeed:20,range:260,recharge:60,attackCooldown:5.5,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.7,knockbackDistance:5},
+  "lizard-cat": {health:450,damage:180,price:8,speed:6,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:350,recharge:12,attackCooldown:5,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
+  "titan-cat": {health:1000,damage:280,price:13,speed:8,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:150,recharge:0,attackCooldown:2.23,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:1,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5},
+  "bahamut-cat": {health:7792.21,damage:7792.21,price:15,speed:7,spriteChangeSpeed:6,walkSpriteChangeSpeed:2.5,range:260,recharge:60,attackCooldown:5.5,AreaAttack:1,AttackTrait:"",AttackBoost:"",knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.7,knockbackDistance:5},
   "teacher-bun-bun": {health:99999,damage:2250,speed:23,spriteChangeSpeed:8,walkSpriteChangeSpeed:5,range:200,yOffset:-22,killReward:8000,knockbackCount:10,knockbackThresholdPercent:25,knockbackDuration:0.52,knockbackDistance:5,attackCooldown:1.03,AreaAttack:1,traits:["Floating"]},
   "dark-emperor-nyandam": {health:99999,damage:1800,gameScale:1,speed:2,spriteChangeSpeed:4,walkSpriteChangeSpeed:1.5,range:500,killReward:1000,knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.9,knockbackDistance:2.5,attackCooldown:15.43,attackWindup:3.47,AreaAttack:1,traits:["Red"]},
   doge: {health:80,damage:3,speed:2.8,spriteChangeSpeed:5,range:85,killReward:25,knockbackCount:3,knockbackThresholdPercent:25,knockbackDuration:0.64,knockbackDistance:4.5,attackCooldown:1.7,AreaAttack:false},
@@ -2387,7 +2387,7 @@ function loadBattleAssetManifests() {
       if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
       else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
       if(typeof data.attackSprite==="string") current.attackSprite=data.attackSprite;
-      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.max(20,Math.min(30,Number(data.attackFrameRate)));
+      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.max(1,Math.min(30,Number(data.attackFrameRate)));
       if(Number.isFinite(Number(data.attackDuration))&&Number(data.attackDuration)>=0.1) current.attackDuration=Math.min(5,Number(data.attackDuration));
       if(Array.isArray(data.damagedFrames)) current.damagedFrames=data.damagedFrames;
       if(Array.isArray(data.knockbackFrames)) current.knockbackFrames=data.knockbackFrames;
@@ -2445,7 +2445,7 @@ function loadBattleAssetManifests() {
             if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
       else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
       if(typeof data.attackSprite==="string") current.attackSprite=data.attackSprite;
-      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.max(20,Math.min(30,Number(data.attackFrameRate)));
+      if(Number.isFinite(Number(data.attackFrameRate))&&Number(data.attackFrameRate)>=1) current.attackFrameRate=Math.max(1,Math.min(30,Number(data.attackFrameRate)));
       if(Number.isFinite(Number(data.attackDuration))&&Number(data.attackDuration)>=0.1) current.attackDuration=Math.min(5,Number(data.attackDuration));
             if(Array.isArray(data.damagedFrames)) current.damagedFrames=data.damagedFrames;
             if(Array.isArray(data.knockbackFrames)) current.knockbackFrames=data.knockbackFrames;
@@ -2604,6 +2604,11 @@ function battleAnimationMode(entity,elapsed=battleState?battleState.elapsed:0) {
   if(mode==="damaged"&&hurtEnd>elapsed+0.0001) return "damaged";
   return mode==="moving"?"moving":"idle";
 }
+function battleFrameRate(frames,normalRate) {
+  if(Array.isArray(frames)&&frames.length>20) return 20;
+  const rate=Number(normalRate);
+  return Math.max(0.5,Math.min(30,Number.isFinite(rate)&&rate>0?rate:6));
+}
 function battleImageFor(entity) {
   const catUnit=entity.kind==="cat" ? save.units.find(unit=>String(unit.id)===String(entity.unitId)) : null;
   const assetKey=entity.kind==="cat" ? battleUnitKey(catUnit||"cat") : battleUnitKey(entity.enemyType||"doge");
@@ -2612,16 +2617,23 @@ function battleImageFor(entity) {
   const elapsed=battleState?battleState.elapsed:0;
   const animationMode=battleAnimationMode(entity,elapsed);
   if(assetKey==="those-guys"&&animationMode==="idle") return battleAssetUrl("enemys/those-guys/idle.png");
-  const configuredAttackRate=Math.max(20,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
-  const frameRate=animationMode==="attack" ? configuredAttackRate : Math.max(20,Math.min(30,Number(entity.spriteChangeSpeed||entityStats.spriteChangeSpeed||20)));
+  const configuredAttackRate=battleFrameRate(assets.attacks,assets.attackFrameRate||BATTLE_ATTACK_FRAME_RATE);
+  const normalSpriteRate=Number(entity.spriteChangeSpeed||entityStats.spriteChangeSpeed||6);
+  const frameRate=animationMode==="attack" ? configuredAttackRate : battleFrameRate(
+    animationMode==="dead"||animationMode==="knockback" ? (assets.knockbackFrames?.length?assets.knockbackFrames:assets.damagedFrames) : assets.moving,
+    normalSpriteRate
+  );
   if(animationMode==="idle") {
     const idleFrames=Array.isArray(assets.idleFrames)?assets.idleFrames.filter(path=>typeof path==="string"&&path.length>0):[];
-    if(idleFrames.length) return battleAssetUrl(idleFrames[Math.floor(elapsed*20+(entity.frameAt||0))%idleFrames.length]);
+    if(idleFrames.length) {
+      const idleRate=battleFrameRate(idleFrames,entityStats.spriteChangeSpeed||6);
+      return battleAssetUrl(idleFrames[Math.floor(elapsed*idleRate+(entity.frameAt||0))%idleFrames.length]);
+    }
     return battleAssetUrl(assets.idle||(assets.moving&&assets.moving[0])||"");
   }
   if(animationMode==="dead"||animationMode==="knockback") {
     const frames=assets.knockbackFrames&&assets.knockbackFrames.length?assets.knockbackFrames:(assets.damagedFrames&&assets.damagedFrames.length?assets.damagedFrames:[]);
-    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*frameRate+(entity.frameAt||0))%frames.length]);
+    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate)+(entity.frameAt||0))%frames.length]);
     return battleAssetUrl(assets.damaged||assets.idle||"");
   }
   if(animationMode==="attack") {
@@ -2637,13 +2649,13 @@ function battleImageFor(entity) {
   }
   if(animationMode==="damaged") {
     const frames=assets.damagedFrames&&assets.damagedFrames.length?assets.damagedFrames:[];
-    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*frameRate+(entity.frameAt||0))%frames.length]);
+    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate)+(entity.frameAt||0))%frames.length]);
     return battleAssetUrl(assets.damaged||assets.idle||(assets.moving&&assets.moving[0])||"");
   }
   if(entity.kind==="cat"&&animationMode==="moving") {
     const walkingFrames=(Array.isArray(assets.moving)?assets.moving:[]).filter(path=>typeof path==="string"&&path.length>0);
     if(walkingFrames.length) {
-      const walkRate=Math.max(20,Math.min(30,Number(entity.walkSpriteChangeSpeed||entityStats.walkSpriteChangeSpeed||20)));
+      const walkRate=battleFrameRate(walkingFrames,entity.walkSpriteChangeSpeed||entityStats.walkSpriteChangeSpeed||2.5);
       const walkStart=Number.isFinite(Number(entity.walkStartedAt))?Number(entity.walkStartedAt):elapsed;
       const walkElapsed=Math.max(0,elapsed-walkStart);
       const frameIndex=Math.floor(walkElapsed*walkRate)%walkingFrames.length;
@@ -2651,7 +2663,7 @@ function battleImageFor(entity) {
     }
   }
   const frames=Array.isArray(assets.moving)?assets.moving:[];
-  if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*frameRate+(entity.frameAt||0))%frames.length]);
+  if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate)+(entity.frameAt||0))%frames.length]);
   return battleAssetUrl(assets.idle||"");
 }
 function findBattleEntity(key) {
@@ -3189,7 +3201,7 @@ function attemptBattleEnemySpawn(state) {
     const spawnLimit=rule.priority===true?totalLimit:normalSpawnLimit;
     if(aliveOfType<rule.maxAlive&&totalAlive<spawnLimit&&Math.random()<=rule.spawnChance) {
       const key=rule.enemy+"-"+state.nextEnemyKey++;
-      const enemy=createBattleEnemy(rule.enemy,key,battleBaseCenterPercent("enemy"),state.nextEnemyKey);
+      const enemy=createBattleEnemy(rule.enemy,key,battleBaseContactPercent("enemy"),state.nextEnemyKey);
       if(enemy) {
         state.enemies.push(enemy);
         rule.spawned++;
@@ -3217,6 +3229,7 @@ function spawnPlayerCat(unit,options={}) {
   const walkSpeedModifier = [0,2,-2][Math.floor(Math.random()*3)];
   const entity = {
     key:"cat-"+battleState.nextUnitKey++,kind:"cat",unitId:unit.id,name:unit.name,level:Math.max(1,Math.floor(Number(unit.level)||1)),
+    x:battleBaseContactPercent("cat"),
     isAdminSpawn:options.free===true,walkSpeedModifier,statsSnapshot:{...stats},baseSpeed:stats.speed,
     hp:stats.health,maxHp:stats.health,attackPower:stats.damage,areaAttack:Number(stats.areaAttack)||0,
     AttackTrait:stats.AttackTrait,AttackBoost:stats.AttackBoost,traits:stats.traits,
@@ -3357,7 +3370,7 @@ function battleAttackAnimationDuration(attacker,fallbackDuration=0.6) {
   const assets=BATTLE_ASSETS[key] || (attacker.kind==="cat" ? BATTLE_ASSETS.cat : BATTLE_ASSETS.doge);
   const frames=Array.isArray(assets.attacks) ? assets.attacks : [];
   if(typeof assets.attackSprite==="string"&&assets.attackSprite.trim()) return Math.max(0.1,Number(assets.attackDuration)||fallbackDuration);
-  const frameRate=Math.max(20,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
+  const frameRate=battleFrameRate(frames,assets.attackFrameRate||BATTLE_ATTACK_FRAME_RATE);
   return frames.length ? frames.length/frameRate : Math.max(0.1,Number(assets.attackDuration)||fallbackDuration);
 }
 function battleAreaBaseTarget(attacker) {
@@ -4155,7 +4168,7 @@ async function spawnAdminCatFromPanel() {
   if(side==="player") {
     spawnPlayerCat(selected,{free:true,unnerfedLizard});
   } else {
-    const x=battleBaseCenterPercent("enemy");
+    const x=battleBaseContactPercent("enemy");
     const enemy=createBattleEnemy(type,"admin-cat-"+battleState.nextEnemyKey++,x,Math.floor(Math.random()*1000),{
       adminCat:true,unit:selected,level
     });
