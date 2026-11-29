@@ -100,6 +100,8 @@ const bahamutUnitIndex=save.units.findIndex(unit=>unit.name==="Bahamut Cat"||Num
 if(bahamutUnitIndex>=0) {
   const existingBahamut=save.units[bahamutUnitIndex];
   save.units[bahamutUnitIndex]={...makeBahamutCatUnit(),...existingBahamut,assetFolder:"Bahamut-Cat",spriteSlot:"Cats/Bahamut-Cat/slot.png",statsPath:"Cats/Bahamut-Cat/stats.json",assetsPath:"Cats/Bahamut-Cat/assets.json"};
+} else if(Number(save.chapterClears["3"])>=46) {
+  save.units.push(makeBahamutCatUnit());
 }
 const titanUnitIndex=save.units.findIndex(unit=>unit.name==="Titan Cat"||Number(unit.id)===9);
 if(titanUnitIndex>=0) {
@@ -142,7 +144,7 @@ let battleAssetsPromise = null;
 let battleLevelConfig = null;
 let battleLevelConfigPromise = null;
 let battleLevelName = "Korea";
-const BATTLE_ASSET_VERSION = "20261128-23";
+const BATTLE_ASSET_VERSION = "20261129-01";
 const BATTLE_ENEMY_SPRITE_CACHE = new Map();
 const BATTLE_SPRITE_PRELOAD_CACHE = new Map();
 const BATTLE_ATTACK_FRAME_RATE = 8;
@@ -5401,6 +5403,11 @@ function perform(action) {
       if(currentChapter===1&&save.stageClears>=24&&!save.units.some(unit=>unit.name==="Titan Cat"||Number(unit.id)===9)) {
         save.units.push(makeTitanCatUnit());
         reward += " · Titan Cat unlocked";
+      }
+      if(currentChapter===3&&completedStageIndex>=chapterStageCount(3)-1&&!save.units.some(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10)) {
+        save.units.push(makeBahamutCatUnit());
+        battleAssetsPromise=null;
+        reward += " · Bahamut Cat unlocked";
       }
       navigate("battle"); notify(reward);
       break;
