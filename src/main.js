@@ -4138,12 +4138,15 @@ async function spawnAdminCatFromPanel() {
   if(!unit) return notify("Select a Cat first.");
   const level=Math.max(1,Math.min(20,Math.floor(Number(levelInput?.value)||1)));
   const side=sideSelect?.value==="enemy"?"enemy":"player";
-  const unnerfedLizard=Boolean(unnerfedInput?.checked)&&battleUnitKey(unit)==="lizard-cat"&&side==="player";
+  const type=battleUnitKey(unit);
+  const unnerfedLizard=Boolean(unnerfedInput?.checked)&&type==="lizard-cat"&&side==="player";
+  if(type==="bahamut-cat"&&!(BATTLE_ASSETS[type]?.moving?.length||BATTLE_ASSETS[type]?.idle)) {
+    return notify("Bahamut's Canva frame images have not been imported into GitHub yet.");
+  }
   const selected={...unit,level};
   if(side==="player") {
     spawnPlayerCat(selected,{free:true,unnerfedLizard});
   } else {
-    const type=battleUnitKey(unit);
     const x=battleBaseCenterPercent("enemy");
     const enemy=createBattleEnemy(type,"admin-cat-"+battleState.nextEnemyKey++,x,Math.floor(Math.random()*1000),{
       adminCat:true,unit:selected,level
