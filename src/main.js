@@ -2467,8 +2467,8 @@ function loadBattleAssetManifests() {
     await Promise.all([...spriteKeys].map(async key=>{
       if(BATTLE_ASSETS[key]) BATTLE_ASSETS[key]=await expandBattleAtlasFrameAssets(BATTLE_ASSETS[key]);
     }));
+    await preloadBattleManifestSprites();
     if(battleState) {
-      battleState.levelReady=true;
       for(const entity of [...battleState.playerUnits,...battleState.enemies]) {
         const unit=entity.kind==="cat"
           ? save.units.find(item=>String(item.id)===String(entity.unitId))||entity
@@ -2477,8 +2477,8 @@ function loadBattleAssetManifests() {
         applyBattleStatsToEntity(entity,unit);
         updateBattleEntityView(entity);
       }
+      battleState.levelReady=true;
     }
-    preloadBattleManifestSprites();
     if(scene==="fight") {
       stage.querySelectorAll("[data-battle-slot]").forEach(button=>{
         const unit=save.units.find(item=>String(item.id)===button.dataset.battleSlot);
