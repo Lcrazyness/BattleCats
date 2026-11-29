@@ -1,0 +1,30 @@
+{
+  "name": "Bahamut Cat",
+  "health": 7792.21,
+  "damage": 7792.21,
+  "price": 15,
+  "speed": 7,
+  "spriteChangeSpeed": 20,
+  "walkSpriteChangeSpeed": 20,
+  "range": 260,
+  "recharge": 60,
+  "attackCooldown": 5.5,
+  "AreaAttack": 1,
+  "knockbackCount": 3,
+  "knockbackThresholdPercent": 25,
+  "knockbackDuration": 0.7,
+  "knockbackDistance": 5,
+  "AttackTrait": "",
+  "AttackBoost": "",
+  "Bio": "An ancient dragon-like Cat with overwhelming strength.",
+  "yOffset": 0,
+  "unlockChapter": 3,
+  "unlockStage": "Moon",
+  "levelScaling": {
+    "healthMultiplierPerLevel": 0.15,
+    "damageMultiplierPerLevel": 0.15,
+    "targetLevel": 20,
+    "targetHealth": 30000,
+    "targetDamage": 30000
+  }
+}
