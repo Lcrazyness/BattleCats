@@ -2604,8 +2604,22 @@ function battleAnimationMode(entity,elapsed=battleState?battleState.elapsed:0) {
   if(mode==="damaged"&&hurtEnd>elapsed+0.0001) return "damaged";
   return mode==="moving"?"moving":"idle";
 }
-function battleFrameRate(frames,normalRate) {
-  if(Array.isArray(frames)&&frames.length>20) return 20;
+function battleAnimationSpriteCount(assets) {
+  if(!assets||typeof assets!=="object") return 0;
+  const paths=new Set();
+  ["moving","idleFrames","attacks","attackFrames","damagedFrames","knockbackFrames"].forEach(key=>{
+    if(Array.isArray(assets[key])) assets[key].forEach(path=>{
+      if(typeof path==="string"&&path.trim()) paths.add(path);
+    });
+  });
+  ["idle","attack","attackSprite","damaged"].forEach(key=>{
+    if(typeof assets[key]==="string"&&assets[key].trim()) paths.add(assets[key]);
+  });
+  return paths.size;
+}
+function battleFrameRate(frames,normalRate,assets=null) {
+  const spriteCount=assets?battleAnimationSpriteCount(assets):(Array.isArray(frames)?frames.length:0);
+  if(spriteCount>20) return 20;
   const rate=Number(normalRate);
   return Math.max(0.5,Math.min(30,Number.isFinite(rate)&&rate>0?rate:6));
 }
@@ -2617,23 +2631,24 @@ function battleImageFor(entity) {
   const elapsed=battleState?battleState.elapsed:0;
   const animationMode=battleAnimationMode(entity,elapsed);
   if(assetKey==="those-guys"&&animationMode==="idle") return battleAssetUrl("enemys/those-guys/idle.png");
-  const configuredAttackRate=battleFrameRate(assets.attacks,assets.attackFrameRate||BATTLE_ATTACK_FRAME_RATE);
+  const configuredAttackRate=battleFrameRate(assets.attacks,assets.attackFrameRate||BATTLE_ATTACK_FRAME_RATE,assets);
   const normalSpriteRate=Number(entity.spriteChangeSpeed||entityStats.spriteChangeSpeed||6);
   const frameRate=animationMode==="attack" ? configuredAttackRate : battleFrameRate(
     animationMode==="dead"||animationMode==="knockback" ? (assets.knockbackFrames?.length?assets.knockbackFrames:assets.damagedFrames) : assets.moving,
-    normalSpriteRate
+    normalSpriteRate,
+    assets
   );
   if(animationMode==="idle") {
     const idleFrames=Array.isArray(assets.idleFrames)?assets.idleFrames.filter(path=>typeof path==="string"&&path.length>0):[];
     if(idleFrames.length) {
-      const idleRate=battleFrameRate(idleFrames,entityStats.spriteChangeSpeed||6);
+      const idleRate=battleFrameRate(idleFrames,entityStats.spriteChangeSpeed||6,assets);
       return battleAssetUrl(idleFrames[Math.floor(elapsed*idleRate+(entity.frameAt||0))%idleFrames.length]);
     }
     return battleAssetUrl(assets.idle||(assets.moving&&assets.moving[0])||"");
   }
   if(animationMode==="dead"||animationMode==="knockback") {
     const frames=assets.knockbackFrames&&assets.knockbackFrames.length?assets.knockbackFrames:(assets.damagedFrames&&assets.damagedFrames.length?assets.damagedFrames:[]);
-    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate)+(entity.frameAt||0))%frames.length]);
+    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate,assets)+(entity.frameAt||0))%frames.length]);
     return battleAssetUrl(assets.damaged||assets.idle||"");
   }
   if(animationMode==="attack") {
@@ -2649,13 +2664,13 @@ function battleImageFor(entity) {
   }
   if(animationMode==="damaged") {
     const frames=assets.damagedFrames&&assets.damagedFrames.length?assets.damagedFrames:[];
-    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate)+(entity.frameAt||0))%frames.length]);
+    if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate,assets)+(entity.frameAt||0))%frames.length]);
     return battleAssetUrl(assets.damaged||assets.idle||(assets.moving&&assets.moving[0])||"");
   }
   if(entity.kind==="cat"&&animationMode==="moving") {
     const walkingFrames=(Array.isArray(assets.moving)?assets.moving:[]).filter(path=>typeof path==="string"&&path.length>0);
     if(walkingFrames.length) {
-      const walkRate=battleFrameRate(walkingFrames,entity.walkSpriteChangeSpeed||entityStats.walkSpriteChangeSpeed||2.5);
+      const walkRate=battleFrameRate(walkingFrames,entity.walkSpriteChangeSpeed||entityStats.walkSpriteChangeSpeed||2.5,assets);
       const walkStart=Number.isFinite(Number(entity.walkStartedAt))?Number(entity.walkStartedAt):elapsed;
       const walkElapsed=Math.max(0,elapsed-walkStart);
       const frameIndex=Math.floor(walkElapsed*walkRate)%walkingFrames.length;
@@ -2663,7 +2678,7 @@ function battleImageFor(entity) {
     }
   }
   const frames=Array.isArray(assets.moving)?assets.moving:[];
-  if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate)+(entity.frameAt||0))%frames.length]);
+  if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*battleFrameRate(frames,frameRate,assets)+(entity.frameAt||0))%frames.length]);
   return battleAssetUrl(assets.idle||"");
 }
 function findBattleEntity(key) {
@@ -3370,7 +3385,7 @@ function battleAttackAnimationDuration(attacker,fallbackDuration=0.6) {
   const assets=BATTLE_ASSETS[key] || (attacker.kind==="cat" ? BATTLE_ASSETS.cat : BATTLE_ASSETS.doge);
   const frames=Array.isArray(assets.attacks) ? assets.attacks : [];
   if(typeof assets.attackSprite==="string"&&assets.attackSprite.trim()) return Math.max(0.1,Number(assets.attackDuration)||fallbackDuration);
-  const frameRate=battleFrameRate(frames,assets.attackFrameRate||BATTLE_ATTACK_FRAME_RATE);
+  const frameRate=battleFrameRate(frames,assets.attackFrameRate||BATTLE_ATTACK_FRAME_RATE,assets);
   return frames.length ? frames.length/frameRate : Math.max(0.1,Number(assets.attackDuration)||fallbackDuration);
 }
 function battleAreaBaseTarget(attacker) {
