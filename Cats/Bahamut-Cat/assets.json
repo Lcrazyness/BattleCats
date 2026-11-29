@@ -1,0 +1,55 @@
+{
+  "name": "Bahamut Cat",
+  "moving": [
+    "Cats/Bahamut-Cat/idle/frame-005.png",
+    "Cats/Bahamut-Cat/moving/frame-001.png",
+    "Cats/Bahamut-Cat/moving/frame-002.png",
+    "Cats/Bahamut-Cat/moving/frame-003.png",
+    "Cats/Bahamut-Cat/moving/frame-004.png",
+    "Cats/Bahamut-Cat/moving/frame-005.png"
+  ],
+  "idleFrames": [
+    "Cats/Bahamut-Cat/idle/frame-001.png",
+    "Cats/Bahamut-Cat/idle/frame-002.png",
+    "Cats/Bahamut-Cat/idle/frame-003.png",
+    "Cats/Bahamut-Cat/idle/frame-004.png",
+    "Cats/Bahamut-Cat/idle/frame-005.png",
+    "Cats/Bahamut-Cat/moving/frame-001.png"
+  ],
+  "attacks": [
+    "Cats/Bahamut-Cat/attack/frame-001attack.png",
+    "Cats/Bahamut-Cat/attack/frame-002attack.png",
+    "Cats/Bahamut-Cat/attack/frame-003attack.png",
+    "Cats/Bahamut-Cat/attack/frame-004attack.png",
+    "Cats/Bahamut-Cat/attack/frame-005attack.png",
+    "Cats/Bahamut-Cat/attack/frame-006attack.png",
+    "Cats/Bahamut-Cat/attack/frame-007attack.png",
+    "Cats/Bahamut-Cat/attack/frame-008attack.png",
+    "Cats/Bahamut-Cat/attack/frame-009attack.png",
+    "Cats/Bahamut-Cat/attack/frame-010attack.png",
+    "Cats/Bahamut-Cat/attack/frame-011attack.png",
+    "Cats/Bahamut-Cat/attack/frame-012attack.png",
+    "Cats/Bahamut-Cat/attack/frame-013attack.png",
+    "Cats/Bahamut-Cat/attack/frame-014attack.png",
+    "Cats/Bahamut-Cat/attack/frame-015attack.png",
+    "Cats/Bahamut-Cat/attack/frame-016attack.png",
+    "Cats/Bahamut-Cat/attack/frame-017attack.png",
+    "Cats/Bahamut-Cat/attack/frame-018attack.png",
+    "Cats/Bahamut-Cat/attack/frame-019attack.png",
+    "Cats/Bahamut-Cat/attack/frame-020attack.png",
+    "Cats/Bahamut-Cat/attack/frame-021attack.png"
+  ],
+  "attack": "Cats/Bahamut-Cat/attack/frame-001attack.png",
+  "attackFrameRate": 8,
+  "attackDuration": 1.05,
+  "damagedFrames": [
+    "Cats/Bahamut-Cat/damaged/frame-001damaged.png"
+  ],
+  "knockbackFrames": [
+    "Cats/Bahamut-Cat/damaged/frame-001damaged.png"
+  ],
+  "idle": "Cats/Bahamut-Cat/idle/frame-001.png",
+  "damaged": "Cats/Bahamut-Cat/damaged/frame-001damaged.png",
+  "slot": "Cats/Bahamut-Cat/slot.png",
+  "upgrade": "Cats/Bahamut-Cat/UpgradeSlot.png"
+}
