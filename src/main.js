@@ -96,6 +96,7 @@ if(Number(save.stageClears)>=24&&!save.units.some(unit=>unit.name==="Titan Cat"|
 save.chapterClears={...defaults.chapterClears,...(save.chapterClears||{})};
 save.chapterClears["2"]=Math.max(0,Math.min(46,Math.floor(Number(save.chapterClears["2"])||0)));
 save.chapterClears["3"]=Math.max(0,Math.min(46,Math.floor(Number(save.chapterClears["3"])||0)));
+if(Number(save.chapterClears["3"])>=46&&!save.units.some(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10)) save.units.push(makeBahamutCatUnit());
 const bahamutUnitIndex=save.units.findIndex(unit=>unit.name==="Bahamut Cat"||Number(unit.id)===10);
 if(bahamutUnitIndex>=0) {
   const existingBahamut=save.units[bahamutUnitIndex];
@@ -142,7 +143,7 @@ let battleAssetsPromise = null;
 let battleLevelConfig = null;
 let battleLevelConfigPromise = null;
 let battleLevelName = "Korea";
-const BATTLE_ASSET_VERSION = "20261128-20";
+const BATTLE_ASSET_VERSION = "20261128-21";
 const BATTLE_ENEMY_SPRITE_CACHE = new Map();
 const BATTLE_SPRITE_PRELOAD_CACHE = new Map();
 const BATTLE_ATTACK_FRAME_RATE = 20;
@@ -599,7 +600,7 @@ const CAT_UPGRADE_COSTS = {
   "cow-cat":[800,1300,2000,2900,4000,5300,6800,8500,10400],
   "bird-cat":[1100,1900,3000,4400,6100,8100,10400,13000,15900],
   "fish-cat":[1200,2000,3200,4700,6500,8600,11000,13700,16800],
-  "bahamut-cat":[250,350,500,700,950,1250,1600,2000,2500,3100,3800,4600,5500,6500,7600,8800,10100,11500,13000]
+  "bahamut-cat":[8600,10300,12300,14300,16300,18300,20300,22300,24300,26300,28300,30300,32300,34300,36300,38300,40300,42300,44300]
 };
 function baseUpgradeLevel(key) {
   return Math.max(1,Math.min(BASE_UPGRADE_MAX_LEVEL,Math.floor(Number(save.baseUpgrades&&save.baseUpgrades[key])||1)));
@@ -2268,6 +2269,7 @@ async function expandBattleAtlasFrameAssets(data) {
   if(!data||typeof data!=="object") return data;
   const pathLists=[
     data.moving,
+    data.idleFrames,
     data.attacks,
     data.attackFrames,
     data.damagedFrames,
@@ -2318,6 +2320,7 @@ async function expandBattleAtlasFrameAssets(data) {
     return {
       ...data,
       moving:Array.isArray(data.moving)?data.moving.map(extractFrame):data.moving,
+      idleFrames:Array.isArray(data.idleFrames)?data.idleFrames.map(extractFrame):data.idleFrames,
       attacks:Array.isArray(data.attacks)?data.attacks.map(extractFrame):data.attacks,
       attackFrames:Array.isArray(data.attackFrames)?data.attackFrames.map(extractFrame):data.attackFrames,
       damagedFrames:Array.isArray(data.damagedFrames)?data.damagedFrames.map(extractFrame):data.damagedFrames,
@@ -2381,6 +2384,7 @@ function loadBattleAssetManifests() {
         } catch(error) { console.warn("Cat sprite atlas could not be assembled:",path,error); }
       }
       if(Array.isArray(data.moving)&&data.moving.length) current.moving=data.moving;
+      if(Array.isArray(data.idleFrames)&&data.idleFrames.length) current.idleFrames=data.idleFrames;
       if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
       else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
       if(typeof data.attackSprite==="string") current.attackSprite=data.attackSprite;
@@ -2438,6 +2442,7 @@ function loadBattleAssetManifests() {
               data.idle=data.moving?.[0]||data.idle;
             }
             if(Array.isArray(data.moving)&&data.moving.length) current.moving=data.moving;
+      if(Array.isArray(data.idleFrames)&&data.idleFrames.length) current.idleFrames=data.idleFrames;
             if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
       else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
       if(typeof data.attackSprite==="string") current.attackSprite=data.attackSprite;
@@ -2502,7 +2507,7 @@ async function preloadBattleManifestSprites() {
   }
   for(const key of activeKeys) {
     const assets=BATTLE_ASSETS[key]; if(!assets) continue;
-    for(const field of ["moving","attacks","damagedFrames","knockbackFrames"]) {
+    for(const field of ["moving","idleFrames","attacks","damagedFrames","knockbackFrames"]) {
       for(const path of Array.isArray(assets[field])?assets[field]:[]) if(typeof path==="string"&&path) paths.add(path);
     }
     for(const field of ["idle","attack","attackSprite","damaged"]) if(typeof assets[field]==="string"&&assets[field]) paths.add(assets[field]);
@@ -2610,7 +2615,11 @@ function battleImageFor(entity) {
   if(assetKey==="those-guys"&&animationMode==="idle") return battleAssetUrl("enemys/those-guys/idle.png");
   const configuredAttackRate=Math.max(20,Math.min(30,Number(assets.attackFrameRate)||BATTLE_ATTACK_FRAME_RATE));
   const frameRate=animationMode==="attack" ? configuredAttackRate : Math.max(20,Math.min(30,Number(entity.spriteChangeSpeed||entityStats.spriteChangeSpeed||20)));
-  if(animationMode==="idle") return battleAssetUrl(assets.idle||(assets.moving&&assets.moving[0])||"");
+  if(animationMode==="idle") {
+    const idleFrames=Array.isArray(assets.idleFrames)?assets.idleFrames.filter(path=>typeof path==="string"&&path.length>0):[];
+    if(idleFrames.length) return battleAssetUrl(idleFrames[Math.floor(elapsed*20+(entity.frameAt||0))%idleFrames.length]);
+    return battleAssetUrl(assets.idle||(assets.moving&&assets.moving[0])||"");
+  }
   if(animationMode==="dead"||animationMode==="knockback") {
     const frames=assets.knockbackFrames&&assets.knockbackFrames.length?assets.knockbackFrames:(assets.damagedFrames&&assets.damagedFrames.length?assets.damagedFrames:[]);
     if(frames.length) return battleAssetUrl(frames[Math.floor(elapsed*frameRate+(entity.frameAt||0))%frames.length]);
@@ -4082,6 +4091,7 @@ async function loadAdminEnemyAssets(enemyType) {
           data.idle=data.moving?.[0]||data.idle;
         }
         if(Array.isArray(data.moving)&&data.moving.length) current.moving=data.moving;
+      if(Array.isArray(data.idleFrames)&&data.idleFrames.length) current.idleFrames=data.idleFrames;
         if(Array.isArray(data.attackFrames)&&data.attackFrames.length) current.attacks=data.attackFrames;
         else if(Array.isArray(data.attacks)&&data.attacks.length) current.attacks=data.attacks;
         if(Array.isArray(data.damagedFrames)) current.damagedFrames=data.damagedFrames;
@@ -5322,14 +5332,16 @@ function perform(action) {
     case "lose": playSfx("defeat"); navigate("battle"); break;
     case "win": {
       if (!battleState || battleState.ended!=="win") playSfx("victory");
-      save.xp += 250; save.missions = (save.missions||0)+1;
-      setChapterClearCount(currentChapter,chapterClearCount()+1);
+      const completedStageIndex=chapterClearCount();
+      const xpReward=250+(Math.max(1,Math.min(3,Number(currentChapter)||1))-1)*250+completedStageIndex*5;
+      save.xp += xpReward; save.missions = (save.missions||0)+1;
+      setChapterClearCount(currentChapter,completedStageIndex+1);
       selectedLevelIndex=Math.min(45,chapterClearCount());
 
-      let reward = "Victory! +250 XP";
+      let reward = "Victory! +"+xpReward+" XP";
       if (save.stageClears === 1 && !save.units.some(unit => unit.name === "Tank Cat")) {
         save.units.push({id:2,name:"Tank Cat",level:1,deployCost:1,hp:300,attack:8,range:25,speed:5,recharge:0.1,assetFolder:"tank-cat",spriteSlot:"Cats/tank-cat/slot.png",statsPath:"Cats/tank-cat/stats.json"});
-        reward = "Victory! +250 XP · Tank Cat unlocked";
+        reward = "Victory! +"+xpReward+" XP · Tank Cat unlocked";
       }
       if(save.stageClears>=3&&!save.units.some(unit=>unit.name==="Axe Cat"||Number(unit.id)===3)) {
         save.units.push(makeAxeCatUnit());
