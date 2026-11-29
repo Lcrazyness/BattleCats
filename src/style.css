@@ -4928,3 +4928,10 @@ button:active{filter:brightness(.91);transform:translateY(2px)}
 .battle-admin-check input{accent-color:#e4ae36;}
 .fight-screen .fight-unit.is-admin-cat-enemy .fight-unit-sprite{transform:scaleX(-1);}
 @media(max-width:700px){.battle-admin-cat-grid{grid-template-columns:1fr 1fr;gap:5px;}}
+
+
+/* Bahamut Cat uses a slower 10 FPS animation and a larger battlefield sprite. */
+.fight-screen .fight-unit-cat[data-unit-type="bahamut-cat"] .fight-unit-sprite {
+  scale:1.45 !important;
+  transform-origin:center bottom !important;
+}
